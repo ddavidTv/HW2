@@ -1,5 +1,7 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
 
@@ -79,8 +81,55 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
+
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName));
+        
+        String[] myHelperArray = null;
+        int myHelperArrayCounter = -1;
+
+        int tokensCounter = 0;
+
+        String line = null, normalize_token = null;
+        String[] tokens_in_line = null;
+
+        // to get count a file's tokens length.
+        while((line = bufferedReader.readLine())!=null){
+            tokens_in_line = line.split(" ");
+            tokensCounter += tokens_in_line.length;
+        }
+        bufferedReader.close();
+
+        myHelperArray = new String[tokensCounter];
+
+        bufferedReader = new BufferedReader(new FileReader(fileName));
+        line = null;
+
+        while((line = bufferedReader.readLine())!=null){
+            tokens_in_line = line.split(" ");
+            for(String token : tokens_in_line){
+                normalize_token = normalizeWord(token);
+                if(normalize_token != SOME_NUM){
+                    if(findIndex(myHelperArray, normalize_token) == -1){
+                            if(myHelperArrayCounter <= MAX_VOCABULARY_SIZE && normalize_token != null){
+                                myHelperArrayCounter++;
+                                myHelperArray[myHelperArrayCounter] = normalize_token;
+                            }
+                    }
+                }
+            }
+        }
+        
+        bufferedReader.close();
+        
+        if(myHelperArrayCounter != -1){
+            mVocabulary = new String[myHelperArrayCounter+1];
+            for (int i=0 ; i < mVocabulary.length ; i ++){ 
+                mVocabulary[i] = myHelperArray[i]; 
+            }
+            return mVocabulary;
+        }
         return null;
+
     }
 
     /*
@@ -88,7 +137,58 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
+       
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName));
+
+        String line = null, normalize_token = null;
+        String[] tokens_in_line = null;
+
+        String[] myHelperArray = null;
+        int myHelperArrayCounter = -1;
+
+        int tokensCounter = 0;
+
+        // to get count a file's tokens length.
+        while((line = bufferedReader.readLine())!=null){
+            tokens_in_line = line.split(" ");
+            tokensCounter += tokens_in_line.length;
+        }
+        bufferedReader.close();
+
+        bufferedReader = new BufferedReader(new FileReader(fileName));
+        line = null;
+
+        myHelperArray = new String[tokensCounter];
+
+        while((line = bufferedReader.readLine())!=null){
+            tokens_in_line = line.split(" ");
+            for(String token : tokens_in_line){
+                 normalize_token = normalizeWord(token);
+                 if(normalize_token != SOME_NUM && normalize_token != null){
+                    myHelperArrayCounter++;
+                    myHelperArray[myHelperArrayCounter] = normalize_token;
+                    System.out.print(myHelperArray[myHelperArrayCounter]+", ");
+                }
+            }
+        }
+        
+        bufferedReader.close();
+
+        int vocabulary_length = vocabulary.length;
+        int[][] myBigramCounts = new int[vocabulary_length][vocabulary_length];
+
+        for(int i=0 ; i<myHelperArray.length; i ++){
+            String p1 = myHelperArray[i];
+            String p2 = myHelperArray[i]; 
+            if( p1 == null){
+                continue;
+            }
+
+        }
+
+        //myBigramCounts
+
+
         return null;
     }
 
