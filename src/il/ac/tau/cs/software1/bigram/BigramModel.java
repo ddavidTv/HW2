@@ -169,7 +169,7 @@ public class BigramModel {
                     p1 = normalizeWord(tokens_in_line[i]);
                     p2 = normalizeWord(tokens_in_line[i + 1]);
 
-                    if (p1 != null && p1 != SOME_NUM && p2 != null && p2 != SOME_NUM) {
+                    if (p1 != null && p2 != null ) {
 
                         index_p1 = findIndex(vocabulary, p1);
                         index_p2 = findIndex(vocabulary, p2);
