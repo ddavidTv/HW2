@@ -15,7 +15,7 @@ public class BigramModel {
     public static final String SOME_NUM = "some_num";
     public static final int ELEMENT_NOT_FOUND = -1;
 
-    String[] mVocabulary; 
+    String[] mVocabulary;
     int[][] mBigramCounts;
 
     // DO NOT CHANGE THIS !!!
@@ -26,9 +26,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    //////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    //////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -78,117 +78,92 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    //////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    //////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
-    
+     * 
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
 
-        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName));
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName)); // Opens the input file for
+                                                                                      // reading.
 
-        String[] myVocabulary;
-        String[] myHelperArray;
-        int myHelperArrayCounter = 0;
+        String[] myVocabulary = new String[MAX_VOCABULARY_SIZE]; // Creates an array with the maximum allowed vocabulary
+                                                                 // size.
+        int count = 0; // Counts the number of unique words inserted into the array.
+        String line = null; // Stores the current line read from the file.
+        String[] tokens_in_line; // Stores the individual tokens of the current line.
+        String normalize_token; // Stores the normalized version of the current token.
 
-        int tokensCounter = 0;
-        String line, normalize_token;
-        String[] tokens_in_line;
+        while ((line = bufferedReader.readLine()) != null) { // Reads the file line by line until the end of the file.
+            if (line.trim().isEmpty()) {
+                continue;
+            } // Skips empty lines and lines containing only whitespace.
 
-        // to get count a file's tokens length.
-        while ((line = bufferedReader.readLine()) != null) {
-            tokens_in_line = line.split(" ");
-            tokensCounter += tokens_in_line.length;
-        }
-        bufferedReader.close();
+            tokens_in_line = line.trim().split("\\s+"); // Splits the current line into tokens using whitespace as a
+                                                        // separator.
 
-        myHelperArray = new String[tokensCounter];
-
-        bufferedReader = new BufferedReader(new FileReader(fileName));
-        line = null;
-
-        while ((line = bufferedReader.readLine()) != null) {
-
-            tokens_in_line = line.split(" ");
-
-            for (String token : tokens_in_line) {
-
-                normalize_token = normalizeWord(token);
-
-                if (normalize_token != null) {
-                    if (findIndex(myHelperArray, normalize_token) == -1) {
-                        if (myHelperArrayCounter < MAX_VOCABULARY_SIZE) {
-                            myHelperArrayCounter++;
-                            myHelperArray[myHelperArrayCounter - 1] = normalize_token;
+            for (String token : tokens_in_line) { // Iterates over every token in the current line.
+                normalize_token = normalizeWord(token); // Normalizes the token according to the assignment rules.
+                if (normalize_token != null) { // Checks whether the token is a legal word.
+                    if (findIndex(myVocabulary, normalize_token) == -1) { // Checks whether the normalized word is not
+                                                                          // already in the vocabulary.
+                        if (count < MAX_VOCABULARY_SIZE) { // Checks whether there is still room in the vocabulary
+                                                           // array.
+                            myVocabulary[count] = normalize_token; // Adds the new word at the next available position.
+                            count++; // Increases the number of unique words stored in the array.
                         }
-
                     }
                 }
             }
-
         }
 
-        bufferedReader.close();
+        bufferedReader.close(); // Closes the file after reading all its contents.
 
-        if (myHelperArrayCounter != -1) {
-            myVocabulary = Arrays.copyOf(myHelperArray, myHelperArrayCounter);
-            return myVocabulary;
-        }
-        return null;
-
+        String[] result = Arrays.copyOf(myVocabulary, count); // Creates a new array containing only the words that were
+                                                              // actually inserted.
+        return result; // Returns the vocabulary array without unused empty cells.
     }
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
-
+     * 
      * @post: mBigramCounts = prev(mBigramCounts)
      */
-    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
+    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2 - Counts the occurrences of consecutive word pairs in the text file.
 
-        int[][] myBigramCounts = new int[vocabulary.length][vocabulary.length];
+        int[][] myBigramCounts = new int[vocabulary.length][vocabulary.length]; // Creates a square matrix where each cell stores the count of a specific word pair.
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName)); // Opens the input file for reading.
+        String line = null; // Stores the current line read from the file.
+        String[] tokens_in_line; // Stores the tokens extracted from the current line.
+        String p1, p2; // Stores two consecutive normalized words.
+        int index_p1, index_p2; // Stores the indexes of the two words in the vocabulary array.
 
-        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName));
+        while ((line = bufferedReader.readLine()) != null) { // Reads the file line by line until the end of the file.
 
-        String line = null;
-        String[] tokens_in_line;
-        String p1, p2;
-        int index_p1, index_p2;
+            if (line.trim().isEmpty()) { // Checks whether the current line is empty or contains only whitespace.
+                continue; // Skips the current line and moves to the next one.
+            }
 
-        // to get count a file's tokens length.
-        while ((line = bufferedReader.readLine()) != null) {
-            tokens_in_line = line.split(" ");
-
-            if (tokens_in_line.length > 0) {
-
-                for (int i = 0; i < tokens_in_line.length - 1; i++) {
-
-                    p1 = normalizeWord(tokens_in_line[i]);
-                    p2 = normalizeWord(tokens_in_line[i + 1]);
-
-                    if (p1 != null && p2 != null) {
-
-                        index_p1 = findIndex(vocabulary, p1);
-                        index_p2 = findIndex(vocabulary, p2);
-
-                        if (index_p1 >= 0 && index_p2 >= 0) {
-                            myBigramCounts[index_p1][index_p2]++;
-                        }
-
+            tokens_in_line = line.trim().split("\\s+"); // Splits the current line into tokens using whitespace as a separator.
+            for (int i = 0; i < tokens_in_line.length - 1; i++) { // Iterates over consecutive token pairs within the current line.
+                p1 = normalizeWord(tokens_in_line[i]); // Normalizes the first token of the current pair.
+                p2 = normalizeWord(tokens_in_line[i + 1]); // Normalizes the next token of the current pair.
+                if (p1 != null && p2 != null) { // Checks whether both tokens are legal words.
+                    index_p1 = findIndex(vocabulary, p1); // Finds the index of the first word in the vocabulary.
+                    index_p2 = findIndex(vocabulary, p2); // Finds the index of the second word in the vocabulary.
+                    if (index_p1 >= 0 && index_p2 >= 0) { // Checks whether both words exist in the vocabulary.
+                        myBigramCounts[index_p1][index_p2]++; // Increases the count of the pair where the second word follows the first word.
                     }
                 }
             }
         }
-
-        bufferedReader.close();
-
-        if (line == null) {
-            return myBigramCounts;
-        } 
-        return null;
+        bufferedReader.close(); // Closes the file after reading all its contents.
+        return myBigramCounts; // Returns the completed bigram counts matrix.
     }
 
     /*
@@ -196,118 +171,113 @@ public class BigramModel {
      * 
      * @pre: fileName is a legal file path
      */
-    public void saveModel(String fileName) throws IOException { // Question 3
 
-        int mVocabulary_len = this.mVocabulary.length;
+    public void saveModel(String fileName) throws IOException { // Question 3 - Saves the vocabulary and bigram counts into two text files.
+
+        int mVocabulary_len = this.mVocabulary.length; // Gets the number of words in the vocabulary.
+
         // To create the vocabulary file - <filename>.voc:
-
-        BufferedWriter bufferWriter1 = new BufferedWriter(new FileWriter(fileName + "1" + VOC_FILE_SUFFIX));
-        String first_line = mVocabulary_len + " words";
-        bufferWriter1.write(first_line + "\n");
-        for (int i = 0; i < mVocabulary_len; i++) {
-            bufferWriter1.write(i + ", " + this.mVocabulary[i] + "\n");
+        BufferedWriter bufferWriter1 = new BufferedWriter(new FileWriter(fileName + VOC_FILE_SUFFIX)); // Creates and opens the vocabulary file for writing.
+        String first_line = mVocabulary_len + " words"; // Creates the first line containing the vocabulary size.
+        bufferWriter1.write(first_line + "\n"); // Writes the vocabulary size followed by a newline.
+        for (int i = 0; i < mVocabulary_len; i++) { // Iterates over all words in the vocabulary.
+            bufferWriter1.write(i + "," + this.mVocabulary[i] + "\n"); // Writes each word together with its index, separated by a comma.
         }
-        bufferWriter1.close();
+        bufferWriter1.close(); // Closes the vocabulary file after writing all the words.
 
         // To create the counts file - <filename>.counts:
-        BufferedWriter bufferWriter2 = new BufferedWriter(new FileWriter(fileName + "1" + COUNTS_FILE_SUFFIX));
-        for (int i = 0; i < mVocabulary_len; i++) {
-            for (int j = 0; j < mVocabulary_len; j++) {
-                if (mBigramCounts[i][j] > 0) {
-                    bufferWriter2.write(i + "," + j + ":" + mBigramCounts[i][j] + "\n");
+        BufferedWriter bufferWriter2 = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX)); // Creates and opens the bigram counts file for writing.
+        for (int i = 0; i < mVocabulary_len; i++) { // Iterates over all rows of the bigram counts matrix.
+            for (int j = 0; j < mVocabulary_len; j++) { // Iterates over all columns of the current row.
+                if (mBigramCounts[i][j] > 0) { // Checks whether the current word pair appeared at least once in the text.
+                    bufferWriter2.write(i + "," + j + ":" + mBigramCounts[i][j] + "\n"); // Writes the two word indexes and their occurrence count.
                 }
             }
         }
-        bufferWriter2.close();
+        bufferWriter2.close(); // Closes the bigram counts file after writing all non-zero counts.
     }
 
     /*
      * @pre: fileName is a legal file path
      */
-    public void loadModel(String fileName) throws IOException { // Question 4
+    public void loadModel(String fileName) throws IOException { // Question 4 - Loads the vocabulary and bigram counts from two text files.
 
-        String[] loadedVocabulary = null;
-        int[][] loadedBigramCounts;
+        String[] loadedVocabulary; // Stores the vocabulary loaded from the file.
+        int[][] loadedBigramCounts; // Stores the bigram counts matrix loaded from the file.
 
-        BufferedReader bufferedReader1 = new BufferedReader(new FileReader(fileName + ".voc"));
-        String line = null;
-        // String[] tokens_in_line;
-
-        boolean first_line_flag1 = false;
-
-        while ((line = bufferedReader1.readLine()) != null) {
-            if (first_line_flag1 != true) {
-                int arr_len = Integer.parseInt(line.split(" ")[0]);
-                loadedVocabulary = new String[arr_len];
-                first_line_flag1 = true;
-            } else {
-                loadedVocabulary[Integer.parseInt(line.split(",")[0])] = line.split(",")[1];
-            }
+        // Reading the vocabulary file (.voc).
+        BufferedReader bufferedReader1 = new BufferedReader(new FileReader(fileName + VOC_FILE_SUFFIX)); // Opens the vocabulary file for reading.
+        String line = bufferedReader1.readLine(); // Reads the first line containing the vocabulary size.
+        int arr_len = Integer.parseInt(line.split(" ")[0]); // Extracts the number of words from the first line.
+        loadedVocabulary = new String[arr_len]; // Creates a new vocabulary array with the required size.
+        while ((line = bufferedReader1.readLine()) != null) { // Reads the remaining lines until the end of the file.
+            int commaIndex = line.indexOf(','); // Finds the position of the first comma.
+            int index = Integer.parseInt(line.substring(0, commaIndex)); // Extracts the word's index.
+            String word = line.substring(commaIndex + 1); // Extracts the word while preserving punctuation.
+            loadedVocabulary[index] = word; // Stores the word at its corresponding index.
         }
-        bufferedReader1.close();
+        bufferedReader1.close(); // Closes the vocabulary file.
 
-        this.mVocabulary = loadedVocabulary;
+        // Creating a new bigram counts matrix.
+        int vocabulary_len = loadedVocabulary.length; // Gets the number of words in the vocabulary.
+        loadedBigramCounts = new int[vocabulary_len][vocabulary_len]; // Creates a new square matrix initialized with zeros.
 
-        BufferedReader bufferedReader2 = new BufferedReader(new FileReader(fileName + ".counts"));
-        int vocabulary_len = loadedVocabulary.length;
-        loadedBigramCounts = new int[vocabulary_len][vocabulary_len];
-        line = null;
-        int i, j, val;
-        while ((line = bufferedReader2.readLine()) != null) {
-            i = Integer.parseInt(line.split(",")[0]);
-            j = Integer.parseInt(line.split(",")[1].split(":")[0]);
-            val = Integer.parseInt(line.split(",")[1].split(":")[1]);
-            loadedBigramCounts[i][j] = val;
+        // Reading the bigram counts file (.counts).
+        BufferedReader bufferedReader2 = new BufferedReader(new FileReader(fileName + COUNTS_FILE_SUFFIX)); // Opens the countsfile for reading.
+        line = null; // Resets the line variable before reading the second file.
+        while ((line = bufferedReader2.readLine()) != null) { // Reads the counts file line by line.
+            int commaIndex = line.indexOf(','); // Finds the comma separating the two word indexes.
+            int colonIndex = line.indexOf(':'); // Finds the colon separating the indexes from the count.
+            int i = Integer.parseInt(line.substring(0, commaIndex)); // Extracts the index of the first word.
+            int j = Integer.parseInt(line.substring(commaIndex + 1, colonIndex)); // Extracts the index of the second word.
+            int val = Integer.parseInt(line.substring(colonIndex + 1)); // Extracts the number of occurrences of the word pair.
+            loadedBigramCounts[i][j] = val; // Stores the count at the corresponding matrix position.
         }
-        bufferedReader2.close();
+        bufferedReader2.close(); // Closes the counts file.
 
-        this.mBigramCounts = loadedBigramCounts;
-
+        // Replacing the current model with the newly loaded model.
+        this.mVocabulary = loadedVocabulary; // Replaces the current vocabulary with the newly loaded vocabulary.
+        this.mBigramCounts = loadedBigramCounts; // Replaces the current counts matrix with the newly loaded matrix.
     }
 
     /*
      * @pre: sentence is in lowercase
-     * 
      * @pre: the method initModel was called (the language model is initialized)
-     * 
      * @pre: each two words in the sentence are separated with a single space
-     * 
      * @post: if sentence is probable, according to the model, $ret = true, else,
      * $ret = false
      */
-    public boolean isLegalSentence(String sentence) { // Question 5
+    public boolean isLegalSentence(String sentence) { // Question 5 - Checks whether a sentence is legal according to the language model.
 
-        String[] splittedSentence = sentence.split(" ");
-        int index_i, index_j;
+        if (sentence.isEmpty()) { // Checks whether the sentence is empty.
+            return true; // An empty sentence is considered legal.
+        }
+        String[] splittedSentence = sentence.split(" "); // Splits the sentence into words using a single space as a separator.
+        int index_i, index_j; // Stores the indexes of two consecutive words in the vocabulary.
+        if (splittedSentence.length == 1) { // Checks whether the sentence contains only one word.
+           return findIndex(this.mVocabulary, splittedSentence[0]) != -1; // Checks whether the single word exists in the vocabulary and returns the result.
 
-        if (splittedSentence.length == 0) {
-            return true;
-        } else if (splittedSentence.length == 1) {
-            if (findIndex(this.mVocabulary, splittedSentence[0]) != -1) {
-                return true;
-            }
-        } else if (splittedSentence.length > 1) {
-            for (int i = 0; i < splittedSentence.length - 1; i++) {
-                index_i = findIndex(this.mVocabulary, normalizeWord(splittedSentence[i]));
-                index_j = findIndex(this.mVocabulary, normalizeWord(splittedSentence[i + 1]));
+        } else { // Handles sentences containing two or more words.
+            for (int i = 0; i < splittedSentence.length - 1; i++) { // Iterates over all consecutive word pairs in the sentence.
+                index_i = findIndex(this.mVocabulary, splittedSentence[i]); // Finds the index of the first word in the vocabulary.
+                index_j = findIndex(this.mVocabulary, splittedSentence[i + 1]); // Finds the index of the next word in the vocabulary.
 
-                if (index_i != -1 && index_j != -1) { // if index_i and index_j exist (not -1)
-                    if (this.mBigramCounts[index_i][index_j] == 0) {
-                        return false;
+                if (index_i != -1 && index_j != -1) { // Checks whether both words exist in the vocabulary.
+                    if (this.mBigramCounts[index_i][index_j] == 0) { // Checks whether the current word pair never appeared in the original text.
+                        return false; // Returns false if the word pair does not exist in the language model.
                     }
-                } else { // if index_i || index_j not exist (is -1)
-                    return false;
+                } else { // Handles the case where at least one of the words is missing from the vocabulary.
+                    return false; // A sentence cannot be legal if one of its words is not in the vocabulary.
                 }
             }
-            return true;
+            return true; // Returns true if all consecutive word pairs appeared at least once in the original text.
         }
-        return false;
     }
 
-    //////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    //////////////////////////////////////////////////////////////////
+    ///////////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
