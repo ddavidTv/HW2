@@ -89,9 +89,7 @@ public class BigramModel {
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
 
-        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName)); // Opens the input file for
-                                                                                      // reading.
-
+        BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName)); // Opens the input file for reading.
         String[] myVocabulary = new String[MAX_VOCABULARY_SIZE]; // Creates an array with the maximum allowed vocabulary
                                                                  // size.
         int count = 0; // Counts the number of unique words inserted into the array.
@@ -185,6 +183,14 @@ public class BigramModel {
         }
         bufferWriter1.close(); // Closes the vocabulary file after writing all the words.
 
+java.io.File vocFile =
+        new java.io.File(fileName + VOC_FILE_SUFFIX);
+
+System.out.println("VOC path: " + vocFile.getAbsolutePath());
+System.out.println("VOC exists: " + vocFile.exists());
+
+
+
         // To create the counts file - <filename>.counts:
         BufferedWriter bufferWriter2 = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX)); // Creates and opens the bigram counts file for writing.
         for (int i = 0; i < mVocabulary_len; i++) { // Iterates over all rows of the bigram counts matrix.
@@ -195,6 +201,15 @@ public class BigramModel {
             }
         }
         bufferWriter2.close(); // Closes the bigram counts file after writing all non-zero counts.
+
+java.io.File countsFile =
+        new java.io.File(fileName + COUNTS_FILE_SUFFIX);
+
+System.out.println("COUNTS path: " + countsFile.getAbsolutePath());
+System.out.println("COUNTS exists: " + countsFile.exists());
+
+
+
     }
 
     /*
