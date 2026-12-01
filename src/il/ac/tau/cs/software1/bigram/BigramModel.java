@@ -169,7 +169,7 @@ public class BigramModel {
                     p1 = normalizeWord(tokens_in_line[i]);
                     p2 = normalizeWord(tokens_in_line[i + 1]);
 
-                    if (p1 != null && p2 != null ) {
+                    if (p1 != null && p2 != null) {
 
                         index_p1 = findIndex(vocabulary, p1);
                         index_p2 = findIndex(vocabulary, p2);
@@ -187,8 +187,8 @@ public class BigramModel {
 
         if (line == null) {
             return myBigramCounts;
-        } else
-            return null;
+        } 
+        return null;
     }
 
     /*
@@ -288,8 +288,8 @@ public class BigramModel {
             }
         } else if (splittedSentence.length > 1) {
             for (int i = 0; i < splittedSentence.length - 1; i++) {
-                index_i = findIndex(this.mVocabulary, splittedSentence[i]);
-                index_j = findIndex(this.mVocabulary, splittedSentence[i + 1]);
+                index_i = findIndex(this.mVocabulary, normalizeWord(splittedSentence[i]));
+                index_j = findIndex(this.mVocabulary, normalizeWord(splittedSentence[i + 1]));
 
                 if (index_i != -1 && index_j != -1) { // if index_i and index_j exist (not -1)
                     if (this.mBigramCounts[index_i][index_j] == 0) {
