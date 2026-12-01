@@ -183,14 +183,6 @@ public class BigramModel {
         }
         bufferWriter1.close(); // Closes the vocabulary file after writing all the words.
 
-java.io.File vocFile =
-        new java.io.File(fileName + VOC_FILE_SUFFIX);
-
-System.out.println("VOC path: " + vocFile.getAbsolutePath());
-System.out.println("VOC exists: " + vocFile.exists());
-
-
-
         // To create the counts file - <filename>.counts:
         BufferedWriter bufferWriter2 = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX)); // Creates and opens the bigram counts file for writing.
         for (int i = 0; i < mVocabulary_len; i++) { // Iterates over all rows of the bigram counts matrix.
@@ -201,15 +193,6 @@ System.out.println("VOC exists: " + vocFile.exists());
             }
         }
         bufferWriter2.close(); // Closes the bigram counts file after writing all non-zero counts.
-
-java.io.File countsFile =
-        new java.io.File(fileName + COUNTS_FILE_SUFFIX);
-
-System.out.println("COUNTS path: " + countsFile.getAbsolutePath());
-System.out.println("COUNTS exists: " + countsFile.exists());
-
-
-
     }
 
     /*
