@@ -12,8 +12,8 @@ public class NaiveInventory implements Inventory {
 	// add the two fields:
 	//       - an array of Collectibles (it may be larger than the number of items actually stored)
 	//       - an int that counts how many items are actually stored
-	private Collectible []objs; 
-	private int actuallyStored = -1;
+	private Collectible[] objs; // Stores the collected items.
+	private int actuallyStored; // Counts the number of items currently stored.
 
 	public NaiveInventory() {
 		this.objs = new Collectible[INITIAL_CAPACITY];
@@ -21,7 +21,7 @@ public class NaiveInventory implements Inventory {
 	}
 
 	@Override
-	public void collect(Collectible collectible) {
+	public void collect(Collectible collectible) { // Adds a collectible to the inventory, increasing the array capacity if necessary.
 		Collectible []backupArr;
 
 		if (this.actuallyStored == this.objs.length){
@@ -31,26 +31,25 @@ public class NaiveInventory implements Inventory {
 			objs = backupArr;
 		}
 
-		this.objs[this.actuallyStored-1] = collectible;
+		this.objs[this.actuallyStored] = collectible;
 		this.actuallyStored++;
 	}
 
 	@Override
-	public float getTotalWeight() {
+	public float getTotalWeight() { // Calculates and returns the combined weight of all stored items.
 		float totalWeight = 0.0f;
 		for(int i=0 ; i<this.actuallyStored ; i++){
-			totalWeight =+ this.objs[i].getWeight(); 
+			totalWeight += this.objs[i].getWeight(); 
 		}
 		return totalWeight;
 	}
 
 	@Override
-	public int getCurrentCount() {
+	public int getCurrentCount() { // Returns the current number of items stored in the inventory.
 		return this.actuallyStored;
 	}
 
-	// Returns the array of Collectibles that is stored in the field of this class
-	public Collectible[] getCollArr() {
+	public Collectible[] getCollArr() { // Returns the array of collectibles stored in the inventory.
 		return this.objs;
 	}
 }

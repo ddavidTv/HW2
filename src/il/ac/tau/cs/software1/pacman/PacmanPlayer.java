@@ -2,7 +2,6 @@ package il.ac.tau.cs.software1.pacman;
 
 import il.ac.tau.cs.software1.components.ImageComponent;
 import il.ac.tau.cs.software1.core.*;
-import il.ac.tau.cs.software1.inventory.Collectible;
 import il.ac.tau.cs.software1.inventory.InventoryComponent;
 import il.ac.tau.cs.software1.math.Vector2;
 
@@ -21,7 +20,7 @@ public class PacmanPlayer extends PacmanGameObject {
 	}
 
 	@Override
-	public void update() {		
+	public void update() {
 		gridComponent.x += (int)velocityComponent.velocity.x;
 		gridComponent.y += (int)velocityComponent.velocity.y;
 		if (gridComponent.x < 0) gridComponent.x = PacmanConstants.gridWidth - 1;
@@ -32,7 +31,7 @@ public class PacmanPlayer extends PacmanGameObject {
 	}
 	
 	@Override
-	public void onHit(GameObject other) {
+	public void onHit(GameObject other) {  
 		// No matter what, stop moving in a penetrating direction
 		// After making a step and entering into collision, return one step back - and stop moving		
 		if (other instanceof PacmanObstacle) {
@@ -45,19 +44,19 @@ public class PacmanPlayer extends PacmanGameObject {
 		else if (other instanceof PacmanBonus) {
 			PacmanBonus bonus = (PacmanBonus) other;
 			
-			// replace the two lines below:
 			// Instead of eating (destroying) the bonus, the player should stash it in the inventory,
 			// but only if it is not too heavy to carry. See the assignment for the exact rules.
-			//addScore(bonus.bonusScore);
-			//other.destroy();
 
-			 if ((ic.getInventory().getTotalWeight() + bonus.bonusScore) <= ic.getMaxWeight()){
-					bonus.getTransformComponent().position = ic.getInventoryPosition();
-					other = bonus;
-					addScore(bonus.bonusScore);
-			 }
-			// Hint: every PacmanBonus is also a Collectible
-			Collectible collectible = (Collectible) other;
+			if ((ic.getInventory().getTotalWeight() + bonus.getWeight()) <= ic.getMaxWeight()){
+
+				bonus.getTransformComponent().position = ic.getInventoryPosition();
+				
+				// Adds the bonus to the player's inventory.
+				ic.getInventory().collect(bonus);
+ 				
+				// Adds the bonus score to the player's score.
+				addScore(bonus.bonusScore);
+			}
 		}
 	}
 	

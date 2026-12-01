@@ -13,12 +13,12 @@ public class PacmanBonusDot extends PacmanBonus {
 	// The two methods below belong to the Collectible interface (Question 8)
 
 	@Override
-	public float getWeight() {
+	public float getWeight() {  
 		return 1.0f;
 	}
 
 	@Override
-	public float getPrice() {
+	public float getPrice() { 
 		return 12.0f;
 	}
 }
