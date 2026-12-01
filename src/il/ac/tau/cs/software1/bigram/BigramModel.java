@@ -119,10 +119,8 @@ public class BigramModel {
 
                 normalize_token = normalizeWord(token);
 
-                if (normalize_token != null && normalize_token != SOME_NUM) {
-
+                if (normalize_token != null) {
                     if (findIndex(myHelperArray, normalize_token) == -1) {
-
                         if (myHelperArrayCounter < MAX_VOCABULARY_SIZE) {
                             myHelperArrayCounter++;
                             myHelperArray[myHelperArrayCounter - 1] = normalize_token;
